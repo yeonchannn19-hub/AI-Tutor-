@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tutor — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --primary: #FF6B35;
+  --primary-light: #FFF0EB;
+  --primary-dark: #E05520;
+  --accent: #FFD600;
+  --accent-light: #FFFBE0;
+  --green: #2ECC71;
+  --green-light: #E8F8F0;
+  --green-dark: #1A7A45;
+  --red: #E74C3C;
+  --red-light: #FDECEA;
+  --red-dark: #922B21;
+  --orange: #F39C12;
+  --orange-light: #FEF5E7;
+  --blue: #3498DB;
+  --blue-light: #EBF5FB;
+  --purple: #9B59B6;
+  --purple-light: #F4ECF7;
+  --bg: #F7F8FC;
+  --card: #FFFFFF;
+  --border: #ECEEF4;
+  --text: #1C2033;
+  --text-2: #6B7280;
+  --text-3: #B0B8CC;
+  --font: 'Nunito', sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --sidebar-w: 210px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: #ECEEF4;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ── WRAPPER ── */
+.proto-wrap {
+  display: flex;
+  height: 740px;
+  width: 960px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  background: #fff;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: #1C2033;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sidebar-header {
+  padding: 18px 14px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-header .logo-icon {
+  width: 30px; height: 30px;
+  background: var(--primary);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #fff;
+}
+.sidebar-header h2 {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .04em;
+}
+.sidebar-scroll { flex: 1; overflow-y: auto; padding: 6px 0 12px; }
+.sidebar-scroll::-webkit-scrollbar { width: 3px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+.sidebar-group { padding: 8px 0 4px; }
+.sidebar-group-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.35);
+  padding: 4px 14px 4px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.55);
+  transition: all .15s;
+  border-radius: 0;
+}
+.sidebar-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+.sidebar-item.active {
+  color: #fff;
+  background: rgba(255,107,53,0.2);
+  border-left: 3px solid var(--primary);
+  padding-left: 11px;
+}
+.sidebar-item .ti { font-size: 14px; width: 16px; text-align: center; flex-shrink: 0; }
+
+/* ── SCREEN AREA ── */
+.screen-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+.screen-topbar {
+  padding: 10px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.screen-topbar span { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.nav-btn {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text-2);
+  font-family: var(--font);
+  transition: all .1s;
+}
+.nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.phone-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.phone {
+  width: 306px;
+  height: 640px;
+  border-radius: 40px;
+  border: 9px solid #1C2033;
+  overflow: hidden;
+  position: relative;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* ── PHONE SCREEN BASE ── */
+.phone-screen {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  font-family: var(--font);
+}
+
+.status-bar {
+  background: #fff;
+  padding: 8px 14px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.screen-content { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.screen-content::-webkit-scrollbar { width: 0; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  background: #fff;
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  padding: 5px 0 8px;
+}
+.nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-3);
+  padding: 2px 0;
+}
+.nav-tab.active { color: var(--primary); }
+.nav-tab .ti { font-size: 19px; }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .15s;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  background: #fff;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font);
+}
+
+/* ═══════════════════════════════════
+   SCREENS
+═══════════════════════════════════ */
+
+/* SPLASH */
+.splash {
+  background: linear-gradient(150deg, var(--primary) 0%, #FF3D00 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; position: relative; overflow: hidden;
+}
+.splash::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+  top: -80px; right: -80px;
+}
+.splash::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+  bottom: -40px; left: -40px;
+}
+.splash-logo {
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.splash-logo .ti { font-size: 38px; color: #fff; }
+.splash-title { font-size: 30px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+.splash-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 6px; font-weight: 600; }
+.splash-bar {
+  position: absolute; bottom: 44px; left: 44px; right: 44px;
+  height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden;
+}
+.splash-bar-fill { width: 65%; height: 100%; background: #fff; border-radius: 2px; }
+.splash-dots {
+  position: absolute; bottom: 56px;
+  display: flex; gap: 6px;
+}
+
+/* LANG */
+.lang-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px; cursor: pointer;
+  transition: all .15s;
+}
+.lang-card.selected { border-color: var(--primary); background: var(--primary-light); }
+.lang-flag { font-size: 26px; }
+.lang-name { font-size: 15px; font-weight: 800; color: var(--text); }
+.lang-check {
+  margin-left: auto; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.lang-check .ti { font-size: 13px; color: #fff; }
+
+/* ONBOARDING */
+.grade-chip {
+  min-width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: var(--text-2);
+  cursor: pointer; flex-shrink: 0; transition: all .1s;
+}
+.grade-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+.input-field {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  font-size: 14px;
+  width: 100%; margin-bottom: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 600;
+}
+.input-field:focus { outline: none; border-color: var(--primary); }
+.input-label { font-size: 11px; font-weight: 800; color: var(--text-2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* HOME */
+.home-topbar {
+  background: #fff;
+  padding: 14px 14px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.home-greeting { font-size: 16px; font-weight: 900; color: var(--text); }
+.home-greeting-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; font-weight: 600; }
+.topbar-icon { font-size: 21px; color: var(--text-2); cursor: pointer; }
+.section-label { font-size: 10px; font-weight: 800; color: var(--text-3); margin-bottom: 8px; letter-spacing: .07em; text-transform: uppercase; }
+
+.quick-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.quick-chip {
+  flex: 1; background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: all .15s;
+}
+.quick-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+.quick-chip .ti { font-size: 21px; color: var(--primary); }
+.quick-chip span { font-size: 9px; color: var(--text-2); text-align: center; font-weight: 800; }
+
+.skill-card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 14px;
+  margin: 0 12px 12px;
+}
+.activity-card {
+  min-width: 128px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+.activity-tag {
+  font-size: 9px; font-weight: 800;
+  color: var(--primary); background: var(--primary-light);
+  padding: 2px 7px; border-radius: 20px;
+  display: inline-block; margin-bottom: 5px;
+  text-transform: uppercase;
+}
+.activity-title { font-size: 11px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.activity-time { font-size: 10px; color: var(--text-3); font-weight: 600; }
+
+/* RESULTS */
+.score-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, #FF3D00 100%);
+  margin: 10px 12px;
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.score-main { font-size: 26px; font-weight: 900; color: #fff; }
+.score-sub { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600; }
+.score-badge {
+  background: rgba(255,255,255,0.22);
+  border-radius: 10px; padding: 7px 12px;
+  font-size: 14px; color: #fff; font-weight: 900;
+}
+.problem-card {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  margin: 0 12px 7px; padding: 11px;
+}
+.problem-row { display: flex; align-items: center; gap: 9px; }
+.verdict-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.verdict-dot.correct { background: var(--green); }
+.verdict-dot.wrong { background: var(--red); }
+.verdict-dot.partial { background: var(--orange); }
+.problem-num { font-size: 12px; font-weight: 700; color: var(--text); flex: 1; }
+.verdict-chip { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 20px; }
+.verdict-chip.correct { background: var(--green-light); color: var(--green-dark); }
+.verdict-chip.wrong { background: var(--red-light); color: var(--red-dark); }
+.verdict-chip.partial { background: var(--orange-light); color: #7D4C00; }
+.problem-hint { font-size: 11px; color: var(--text-2); margin-top: 6px; padding-left: 18px; font-weight: 600; }
+
+/* CAMERA */
+.camera-screen {
+  background: #111; flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.corner { position: absolute; width: 22px; height: 22px; border-color: var(--green); border-style: solid; border-width: 0; }
+.corner.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; }
+.corner.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; }
+.corner.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; }
+.corner.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; }
+@keyframes scanline { 0%{top:5px} 100%{top:90%} }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+/* SKILL */
+.stab {
+  flex: 1; padding: 9px 0; text-align: center;
+  font-size: 12px; font-weight: 800; color: var(--text-2);
+  border-bottom: 3px solid transparent; cursor: pointer;
+}
+.stab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.strand-bar-bg { flex: 1; height: 7px; background: #F0F2FA; border-radius: 4px; overflow: hidden; }
+.strand-bar-fill { height: 100%; border-radius: 4px; }
+.strand-pct { font-size: 11px; font-weight: 800; width: 32px; text-align: right; }
+
+/* CHAT */
+.msg {
+  max-width: 85%; padding: 10px 12px;
+  border-radius: 14px; font-size: 12px; line-height: 1.55;
+  font-weight: 600;
+}
+.msg.ai { background: #fff; border: 1.5px solid var(--border); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+/* OPTION CARDS */
+.option-card {
+  border: 2px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px; margin-bottom: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+  transition: all .15s;
+}
+.option-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.option-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.option-card.correct { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+.option-card.wrong { border-color: var(--red); background: var(--red-light); color: var(--red-dark); }
+.option-letter {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #F0F2FA; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0;
+}
+
+/* DRILL */
+.record-btn {
+  width: 74px; height: 74px; border-radius: 50%;
+  background: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(231,76,60,0.35);
+  animation: pulse 2s infinite;
+}
+.record-btn .ti { font-size: 30px; color: #fff; }
+.wave-bar { width: 3px; border-radius: 2px; background: var(--primary); }
+
+/* PROFILE */
+.setting-section {
+  background: #fff; margin: 8px 12px 0;
+  border-radius: var(--radius); border: 1.5px solid var(--border); overflow: hidden;
+}
+.setting-item {
+  display: flex; align-items: center; padding: 13px 14px;
+  border-bottom: 1px solid var(--border); gap: 10px;
+  font-size: 13px; font-weight: 700; color: var(--text);
+}
+.setting-item:last-child { border-bottom: none; }
+.setting-item .ti { font-size: 18px; color: var(--text-3); width: 22px; }
+.setting-arrow { margin-left: auto; font-size: 15px; color: var(--text-3); }
+
+/* STREAK */
+.streak-card {
+  background: linear-gradient(135deg, var(--primary), #FF3D00);
+  border-radius: var(--radius); margin: 0 12px 10px;
+  padding: 14px; display: flex; align-items: center; gap: 12px;
+}
+.streak-num { font-size: 24px; font-weight: 900; color: #fff; }
+.streak-label { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 700; }
+
+/* ATTENTION CARD */
+.attention-card {
+  background: #fff; border: 1.5px solid var(--border);
+  border-radius: var(--radius); margin: 8px 12px; padding: 12px;
+}
+.attention-label {
+  font-size: 10px; font-weight: 800; color: var(--red-dark);
+  background: var(--red-light); padding: 3px 9px; border-radius: 20px;
+  display: inline-block; margin-bottom: 6px;
+}
+
+/* CHIPS IN EXERCISE LIB */
+.filter-chip {
+  font-size: 11px; font-weight: 800;
+  background: var(--bg); color: var(--text-2);
+  padding: 5px 12px; border-radius: 20px;
+  white-space: nowrap; cursor: pointer; border: 1.5px solid transparent;
+}
+.filter-chip.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+
+</style>
+</head>
+<body>
+
+<div class="proto-wrap">
+
+  <!-- ══ SIDEBAR ══ -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon"><i class="ti ti-brain"></i></div>
+      <h2>AI Tutor — Screens</h2>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F0 — Shell</div>
+        <div class="sidebar-item active" onclick="show('splash')"><i class="ti ti-sparkles"></i>Splash screen</div>
+        <div class="sidebar-item" onclick="show('lang')"><i class="ti ti-language"></i>Language select</div>
+        <div class="sidebar-item" onclick="show('onboard')"><i class="ti ti-user-plus"></i>Onboarding / auth</div>
+        <div class="sidebar-item" onclick="show('home')"><i class="ti ti-home"></i>Home dashboard</div>
+        <div class="sidebar-item" onclick="show('profile')"><i class="ti ti-user"></i>Profile & settings</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F1 — Scan & AI Feedback</div>
+        <div class="sidebar-item" onclick="show('camera')"><i class="ti ti-camera"></i>Scan entry</div>
+        <div class="sidebar-item" onclick="show('scan-loading')"><i class="ti ti-loader"></i>Scan loading</div>
+        <div class="sidebar-item" onclick="show('results')"><i class="ti ti-clipboard-check"></i>AI feedback results</div>
+        <div class="sidebar-item" onclick="show('problem-detail')"><i class="ti ti-bulb"></i>Problem explanation</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F2 — Skill Analysis</div>
+        <div class="sidebar-item" onclick="show('skill')"><i class="ti ti-chart-radar"></i>Skill dashboard</div>
+        <div class="sidebar-item" onclick="show('strand-detail')"><i class="ti ti-list-details"></i>Strand detail</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F3 — AI Tutor Chatbot</div>
+        <div class="sidebar-item" onclick="show('chat')"><i class="ti ti-message-circle"></i>Conversation thread</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F4 — Voice Practice</div>
+        <div class="sidebar-item" onclick="show('voice-home')"><i class="ti ti-microphone"></i>Voice practice home</div>
+        <div class="sidebar-item" onclick="show('drill')"><i class="ti ti-volume"></i>Pronunciation drill</div>
+        <div class="sidebar-item" onclick="show('voice-report')"><i class="ti ti-report"></i>Session report</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">F5 — Exercises</div>
+        <div class="sidebar-item" onclick="show('exercise-lib')"><i class="ti ti-books"></i>Exercise library</div>
+        <div class="sidebar-item" onclick="show('question')"><i class="ti ti-pencil"></i>Question screen</div>
+        <div class="sidebar-item" onclick="show('session-summary')"><i class="ti ti-trophy"></i>Session summary</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN AREA ══ -->
+  <div class="screen-area">
+    <div class="screen-topbar">
+      <button class="nav-btn" onclick="navPrev()">← Trước</button>
+      <span id="screen-label">F0-01 · Màn hình chào</span>
+      <button class="nav-btn" onclick="navNext()">Tiếp →</button>
+    </div>
+    <div class="phone-area">
+      <div class="phone">
+
+        <!-- ═══ SPLASH ═══ -->
+        <div class="phone-screen" id="s-splash" style="display:flex">
+          <div class="splash">
+            <div class="splash-logo"><i class="ti ti-brain"></i></div>
+            <div class="splash-title">AI Tutor 🌟</div>
+            <div class="splash-sub">Gia sư thông minh 24/7 của bạn</div>
+            <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- ═══ LANGUAGE ═══ -->
+        <div class="phone-screen" id="s-lang" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="flex:1;padding:22px 18px;background:#fff;display:flex;flex-direction:column;overflow-y:auto">
+            <div style="font-size:24px;font-weight:900;color:var(--text);margin-bottom:2px">Chọn ngôn ngữ 🌍</div>
+            <div style="font-size:13px;color:var(--text-2);margin-bottom:24px;font-weight:600">Bạn có thể thay đổi trong Cài đặt sau</div>
+            <div class="lang-card selected">
+              <div class="lang-flag">🇻🇳</div>
+              <div><div class="lang-name">Tiếng Việt</div><div style="font-size:11px;color:var(--text-2);font-weight:600">Vietnamese</div></div>
+              <div class="lang-check"><i class="ti ti-check"></i></div>
+            </div>
+            <div class="lang-card">
+              <div class="lang-flag">🇺🇸</div>
+              <div><div class="lang-name">English</div><div style="font-size:11px;color:var(--text-2);font-weight:600">Tiếng Anh</div></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-3);text-align:center;margin:auto 0 12px;font-weight:600">Bạn có thể đổi lại trong Cài đặt</div>
+            <button class="btn-primary">Tiếp tục →</button>
+          </div>
+        </div>
+
+        <!-- ═══ ONBOARDING ═══ -->
+        <div class="phone-screen" id="s-onboard" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="flex:1;padding:18px 18px 14px;background:#fff;display:flex;flex-direction:column;overflow-y:auto">
+            <div style="display:flex;gap:5px;margin-bottom:18px">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--primary)"></div>
+              <div style="width:24px;height:8px;border-radius:4px;background:var(--primary)"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--border)"></div>
+            </div>
+            <div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:2px">Bạn học lớp mấy? 🎒</div>
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:14px;font-weight:600">Chúng tôi sẽ tuỳ chỉnh nội dung phù hợp</div>
+            <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none">
+              <div class="grade-chip">1</div><div class="grade-chip">2</div><div class="grade-chip">3</div>
+              <div class="grade-chip">4</div><div class="grade-chip">5</div><div class="grade-chip">6</div>
+              <div class="grade-chip">7</div><div class="grade-chip selected">8</div><div class="grade-chip">9</div>
+              <div class="grade-chip">10</div><div class="grade-chip">11</div><div class="grade-chip">12</div>
+            </div>
+            <div style="border-top:2px solid var(--bg);padding-top:14px;margin-top:2px">
+              <div style="font-size:16px;font-weight:900;color:var(--text);margin-bottom:12px">Tạo tài khoản ✨</div>
+              <div class="input-label">Họ và tên</div>
+              <input class="input-field" value="Nguyễn Linh" readonly>
+              <div class="input-label">Email</div>
+              <input class="input-field" value="linh@example.com" readonly>
+              <div class="input-label">Mật khẩu</div>
+              <input class="input-field" type="password" value="••••••••" readonly>
+              <div style="text-align:center;color:var(--text-3);font-size:11px;font-weight:700;margin:10px 0">— hoặc —</div>
+              <div style="border:2px solid var(--border);border-radius:var(--radius-sm);padding:11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;margin-bottom:8px">
+                <span style="width:18px;height:18px;background:#EA4335;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff">G</span>Tiếp tục với Google
+              </div>
+              <div style="font-size:11px;color:var(--text-2);text-align:center;font-weight:600;margin-top:6px">Đã có tài khoản? <span style="color:var(--primary);cursor:pointer;font-weight:800">Đăng nhập</span></div>
+            </div>
+            <button class="btn-primary" style="margin-top:14px">Bắt đầu học! 🚀</button>
+          </div>
+        </div>
+
+        <!-- ═══ HOME ═══ -->
+        <div class="phone-screen" id="s-home" style="display:none">
+          <div class="status-bar" style="background:#fff"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg)">
+            <div class="home-topbar">
+              <div>
+                <div class="home-greeting">Chào Linh! 👋</div>
+                <div class="home-greeting-sub">Hôm nay học gì nào?</div>
+              </div>
+              <div style="display:flex;gap:10px">
+                <i class="ti ti-bell topbar-icon"></i>
+              </div>
+            </div>
+            <!-- quick chips -->
+            <div style="padding:12px 12px 0">
+              <div class="section-label">Bắt đầu nhanh</div>
+              <div class="quick-row">
+                <div class="quick-chip"><i class="ti ti-camera"></i><span>Chụp bài</span></div>
+                <div class="quick-chip"><i class="ti ti-message-circle"></i><span>Hỏi gia sư</span></div>
+                <div class="quick-chip"><i class="ti ti-microphone"></i><span>Luyện nói</span></div>
+                <div class="quick-chip"><i class="ti ti-pencil"></i><span>Bài tập</span></div>
+              </div>
+            </div>
+            <!-- skill snapshot -->
+            <div class="skill-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                <div style="font-size:13px;font-weight:800;color:var(--text)">Điểm kỹ năng của tôi</div>
+                <span style="font-size:11px;color:var(--primary);cursor:pointer;font-weight:800">Xem tất cả →</span>
+              </div>
+              <div style="display:flex;gap:12px">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                  <svg width="54" height="54" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="#F0F2FA" stroke-width="6"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--primary)" stroke-width="6" stroke-dasharray="138 138" stroke-dashoffset="48" stroke-linecap="round" transform="rotate(-90 28 28)"/>
+                    <text x="28" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)" font-family="Nunito,sans-serif">65%</text>
+                  </svg>
+                  <div style="font-size:11px;color:var(--text-2);font-weight:700">Toán</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                  <svg width="54" height="54" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="#F0F2FA" stroke-width="6"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--green)" stroke-width="6" stroke-dasharray="138 138" stroke-dashoffset="22" stroke-linecap="round" transform="rotate(-90 28 28)"/>
+                    <text x="28" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)" font-family="Nunito,sans-serif">84%</text>
+                  </svg>
+                  <div style="font-size:11px;color:var(--text-2);font-weight:700">Tiếng Anh</div>
+                </div>
+                <div style="flex:1;border:2px dashed var(--border);border-radius:var(--radius-sm);padding:8px;font-size:11px;color:var(--text-2);line-height:1.5;font-weight:600">
+                  <div style="font-weight:800;color:var(--red);font-size:11px;margin-bottom:3px">⚠️ Cần ôn tập</div>
+                  Phương trình bậc 2 — chỉ đạt 40%. Luyện ngay?
+                  <div style="color:var(--primary);margin-top:4px;cursor:pointer;font-weight:800">→ Luyện tập</div>
+                </div>
+              </div>
+            </div>
+            <!-- recent activity -->
+            <div style="padding:0 12px 6px">
+              <div class="section-label">Hoạt động gần đây</div>
+            </div>
+            <div style="display:flex;gap:8px;padding:0 12px 16px;overflow-x:auto;scrollbar-width:none">
+              <div class="activity-card"><div class="activity-tag">Chụp bài</div><div class="activity-title">Bài tập đại số</div><div class="activity-time">Hôm nay · 8/10 đúng</div></div>
+              <div class="activity-card"><div class="activity-tag" style="color:#0F6E56;background:var(--green-light)">Gia sư</div><div class="activity-title">Hỏi về Pythagoras</div><div class="activity-time">Hôm qua</div></div>
+              <div class="activity-card"><div class="activity-tag" style="color:#7D4C00;background:var(--orange-light)">Nói</div><div class="activity-title">Hội thoại tự do</div><div class="activity-time">2 ngày trước · B+</div></div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-tab active"><i class="ti ti-home"></i>Trang chủ</div>
+            <div class="nav-tab"><i class="ti ti-camera"></i>Chụp bài</div>
+            <div class="nav-tab"><i class="ti ti-message-circle"></i>Gia sư</div>
+            <div class="nav-tab"><i class="ti ti-microphone"></i>Luyện nói</div>
+            <div class="nav-tab"><i class="ti ti-user"></i>Hồ sơ</div>
+          </div>
+        </div>
+
+        <!-- ═══ CAMERA ═══ -->
+        <div class="phone-screen" id="s-camera" style="display:none">
+          <div class="status-bar" style="background:#111;color:#fff"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#111;padding:12px 14px;display:flex;align-items:center;gap:10px">
+            <i class="ti ti-x" style="font-size:20px;color:#fff"></i>
+            <span style="font-size:14px;font-weight:800;color:#fff;flex:1">Chụp bài tập</span>
+            <span style="font-size:11px;color:#aaa;font-weight:700">AI Nhận xét</span>
+          </div>
+          <div class="camera-screen">
+            <div style="font-size:11px;color:rgba(255,255,255,.5);text-align:center;margin-bottom:12px;font-weight:600">Đặt bài tập vào khung hình</div>
+            <div style="position:relative;width:220px;height:220px">
+              <div style="width:100%;height:100%;background:rgba(255,255,255,.05);border-radius:8px"></div>
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+              <div style="position:absolute;left:0;right:0;height:2px;background:rgba(76,175,80,.7);animation:scanline 2s ease-in-out infinite alternate;top:40px"></div>
+            </div>
+            <div style="color:rgba(255,255,255,.6);font-size:11px;margin-top:12px;text-align:center;font-weight:700">Tự động nhận diện viền ✓</div>
+          </div>
+          <div style="background:#111;padding:16px;display:flex;align-items:center;justify-content:center;gap:28px">
+            <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><i class="ti ti-bolt" style="font-size:18px;color:#fff"></i></div>
+            <div style="width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,.3);cursor:pointer"></div>
+            <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><i class="ti ti-photo" style="font-size:18px;color:#fff"></i></div>
+          </div>
+          <div style="background:#111;padding:6px 14px 12px;display:flex;justify-content:center;gap:24px">
+            <span style="font-size:12px;color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:4px;font-weight:800">AI Nhận xét</span>
+            <span style="font-size:12px;color:#888;font-weight:700">Nộp cho giáo viên</span>
+          </div>
+        </div>
+
+        <!-- ═══ SCAN LOADING ═══ -->
+        <div class="phone-screen" id="s-scan-loading" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;gap:14px;padding:24px">
+            <div style="width:80px;height:110px;background:var(--bg);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+              <i class="ti ti-file-text" style="font-size:36px;color:var(--text-3)"></i>
+              <div style="position:absolute;left:0;right:0;height:3px;background:var(--primary);opacity:.8;top:40px"></div>
+            </div>
+            <div style="width:28px;height:28px;border:3px solid var(--bg);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite"></div>
+            <div style="text-align:center">
+              <div style="font-size:16px;font-weight:900;color:var(--text);margin-bottom:5px">Đang chấm bài... 🤖</div>
+              <div style="font-size:12px;color:var(--text-2);font-weight:700">Kiểm tra đáp án · 60%</div>
+            </div>
+            <div style="width:200px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden">
+              <div style="width:60%;height:100%;background:var(--primary);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;justify-content:center">
+              <div style="font-size:11px;color:var(--text-3);padding:4px 10px;background:var(--bg);border-radius:20px;font-weight:700">Đọc văn bản ✓</div>
+              <div style="font-size:11px;color:var(--primary);padding:4px 10px;background:var(--primary-light);border-radius:20px;font-weight:700">Kiểm tra đáp án…</div>
+              <div style="font-size:11px;color:var(--text-3);padding:4px 10px;background:var(--bg);border-radius:20px;font-weight:700">Tạo nhận xét</div>
+            </div>
+            <button style="color:var(--text-3);font-size:12px;background:none;border:none;cursor:pointer;font-family:var(--font);font-weight:700;margin-top:10px">Huỷ bỏ</button>
+          </div>
+        </div>
+
+        <!-- ═══ AI FEEDBACK RESULTS ═══ -->
+        <div class="phone-screen" id="s-results" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-arrow-left" style="font-size:20px;color:var(--text)"></i>
+            <span style="font-size:15px;font-weight:900;color:var(--text);flex:1">Kết quả AI</span>
+            <i class="ti ti-share" style="font-size:18px;color:var(--text-2)"></i>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg)">
+            <div class="score-banner">
+              <div><div class="score-main">8 / 10</div><div class="score-sub">bài đã chấm</div></div>
+              <div class="score-badge">80% ✓</div>
+            </div>
+            <div style="padding:0 12px 8px;font-size:11px;color:var(--text-2);font-weight:700">Bài tập đại số · Hôm nay</div>
+
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot correct"></div><div class="problem-num">Bài 1 — Giải phương trình x</div><div class="verdict-chip correct">Đúng</div></div>
+            </div>
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot correct"></div><div class="problem-num">Bài 2 — Khai triển ngoặc</div><div class="verdict-chip correct">Đúng</div></div>
+            </div>
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot wrong"></div><div class="problem-num">Bài 3 — Công thức bậc 2</div><div class="verdict-chip wrong">Sai</div></div>
+              <div class="problem-hint">💡 Kiểm tra lại khi thay b² − 4ac. Bạn dùng giá trị nào?</div>
+            </div>
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot partial"></div><div class="problem-num">Bài 4 — Phân tích nhân tử</div><div class="verdict-chip partial">Một phần</div></div>
+              <div class="problem-hint">💡 Bước 1 đúng rồi — kiểm tra bước 2 về dấu.</div>
+            </div>
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot correct"></div><div class="problem-num">Bài 5 — Rút gọn biểu thức</div><div class="verdict-chip correct">Đúng</div></div>
+            </div>
+            <div class="problem-card">
+              <div class="problem-row"><div class="verdict-dot wrong"></div><div class="problem-num">Bài 6 — Bài toán thực tế</div><div class="verdict-chip wrong">Sai</div></div>
+              <div class="problem-hint">💡 Đọc lại đề — ẩn số cần tìm là gì?</div>
+            </div>
+
+            <div style="margin:4px 12px 10px">
+              <div style="background:var(--primary);border-radius:var(--radius-sm);padding:11px 14px;display:flex;align-items:center;gap:7px;color:#fff;font-size:12px;font-weight:800;cursor:pointer">
+                <i class="ti ti-message-circle" style="font-size:17px"></i> Hỏi gia sư về bài scan này
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin:0 12px 20px">
+              <button class="btn-outline" style="flex:1;padding:11px;font-size:12px">Chụp lại</button>
+              <button class="btn-primary" style="flex:1;padding:11px;font-size:12px">Lưu & xong ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PROBLEM DETAIL ═══ -->
+        <div class="phone-screen" id="s-problem-detail" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-arrow-left" style="font-size:20px;color:var(--text)"></i>
+            <span style="font-size:14px;font-weight:900;color:var(--text)">Bài 3 — Giải thích</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:#fff;padding:14px">
+            <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px;font-size:13px;color:var(--text-2);text-align:center;margin-bottom:14px;font-style:italic;font-weight:700;border:1.5px solid var(--border)">
+              Giải: 2x² + 5x − 3 = 0
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:14px">
+              <div style="flex:1;background:var(--red-light);border-radius:var(--radius-sm);padding:10px;font-size:12px">
+                <div style="font-weight:800;color:var(--red-dark);margin-bottom:3px">Đáp án của bạn</div>
+                <div style="color:var(--text);font-weight:700">x = −3, x = 1/2 ✗</div>
+              </div>
+              <div style="flex:1;background:var(--green-light);border-radius:var(--radius-sm);padding:10px;font-size:12px">
+                <div style="font-weight:800;color:var(--green-dark);margin-bottom:3px">Đáp án đúng</div>
+                <div style="color:var(--text);font-weight:700">x = 1/2, x = −3 ✓</div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px">Giải từng bước 👇</div>
+            <div style="border-left:3px solid var(--primary);padding-left:12px;display:flex;flex-direction:column;gap:10px">
+              <div style="font-size:12px;color:var(--text);font-weight:600"><span style="color:var(--primary);font-weight:800">Bước 1:</span> Xác định a=2, b=5, c=−3</div>
+              <div style="font-size:12px;color:var(--text);font-weight:600"><span style="color:var(--primary);font-weight:800">Bước 2:</span> Δ = 5² − 4(2)(−3) = 25 + 24 = 49</div>
+              <div style="font-size:12px;color:var(--text);font-weight:600"><span style="color:var(--primary);font-weight:800">Bước 3:</span> x = (−5 ± √49) / 4 = (−5 ± 7) / 4</div>
+              <div style="font-size:12px;color:var(--red);font-weight:700;background:var(--red-light);padding:8px;border-radius:8px">⚠️ Bạn tính −4ac thành −24 thay vì +24. Chú ý dấu khi c âm nhé!</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:18px">
+              <button style="flex:1;border:2px solid var(--primary);background:var(--primary-light);border-radius:var(--radius-sm);padding:11px;font-size:12px;color:var(--primary);cursor:pointer;font-family:var(--font);font-weight:800"><i class="ti ti-message-circle"></i> Hỏi gia sư</button>
+              <button class="btn-primary" style="flex:1;padding:11px;font-size:12px">Bài tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SKILL DASHBOARD ═══ -->
+        <div class="phone-screen" id="s-skill" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:12px 14px 0;border-bottom:1.5px solid var(--border)">
+            <div style="font-size:17px;font-weight:900;color:var(--text);margin-bottom:10px">Phân tích kỹ năng 📊</div>
+            <div style="display:flex;border-bottom:1.5px solid var(--border)">
+              <div class="stab active">Toán</div>
+              <div class="stab">Tiếng Anh</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg)">
+            <div style="padding:10px 12px 4px;font-size:11px;color:var(--text-3);font-weight:700">Cập nhật vừa xong</div>
+            <div class="attention-card">
+              <div class="attention-label">Cần ôn tập</div>
+              <div style="font-size:14px;font-weight:900;color:var(--text);margin-bottom:3px">Phương trình bậc hai</div>
+              <div style="font-size:11px;color:var(--text-2);margin-bottom:10px;font-weight:600">Bạn sai 3/5 bài gần nhất. Sẵn sàng luyện lên cấp không? 💪</div>
+              <button class="btn-primary" style="padding:10px;font-size:12px">Luyện ngay!</button>
+            </div>
+            <div style="padding:6px 12px 4px;font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em">Tất cả chủ đề</div>
+            <div style="background:#fff;border-radius:var(--radius);border:1.5px solid var(--border);margin:0 12px 8px;padding:12px">
+              <div style="font-size:12px;font-weight:900;color:var(--text);margin-bottom:10px">Đại số</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div style="font-size:11px;color:var(--text-2);width:100px;flex-shrink:0;font-weight:700">Phương trình bậc 1</div>
+                <div class="strand-bar-bg"><div class="strand-bar-fill" style="width:88%;background:var(--green)"></div></div>
+                <div class="strand-pct" style="color:var(--green-dark)">88%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div style="font-size:11px;color:var(--text-2);width:100px;flex-shrink:0;font-weight:700">PT bậc hai</div>
+                <div class="strand-bar-bg"><div class="strand-bar-fill" style="width:40%;background:var(--red)"></div></div>
+                <div class="strand-pct" style="color:var(--red-dark)">40%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="font-size:11px;color:var(--text-2);width:100px;flex-shrink:0;font-weight:700">Phân tích nhân tử</div>
+                <div class="strand-bar-bg"><div class="strand-bar-fill" style="width:65%;background:var(--orange)"></div></div>
+                <div class="strand-pct" style="color:#7D4C00">65%</div>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:var(--radius);border:1.5px solid var(--border);margin:0 12px 12px;padding:12px">
+              <div style="font-size:12px;font-weight:900;color:var(--text);margin-bottom:10px">Hình học</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div style="font-size:11px;color:var(--text-2);width:100px;flex-shrink:0;font-weight:700">Tam giác</div>
+                <div class="strand-bar-bg"><div class="strand-bar-fill" style="width:92%;background:var(--green)"></div></div>
+                <div class="strand-pct" style="color:var(--green-dark)">92%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="font-size:11px;color:var(--text-2);width:100px;flex-shrink:0;font-weight:700">Định lý đường tròn</div>
+                <div class="strand-bar-bg"><div class="strand-bar-fill" style="width:55%;background:var(--orange)"></div></div>
+                <div class="strand-pct" style="color:#7D4C00">55%</div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-tab"><i class="ti ti-home"></i>Trang chủ</div>
+            <div class="nav-tab"><i class="ti ti-camera"></i>Chụp bài</div>
+            <div class="nav-tab"><i class="ti ti-message-circle"></i>Gia sư</div>
+            <div class="nav-tab active"><i class="ti ti-chart-radar"></i>Kỹ năng</div>
+            <div class="nav-tab"><i class="ti ti-user"></i>Hồ sơ</div>
+          </div>
+        </div>
+
+        <!-- ═══ STRAND DETAIL ═══ -->
+        <div class="phone-screen" id="s-strand-detail" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-arrow-left" style="font-size:20px;color:var(--text)"></i>
+            <span style="font-size:14px;font-weight:900;color:var(--text);flex:1">Phương trình bậc hai</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg);padding:12px">
+            <div style="background:linear-gradient(135deg,var(--primary),#FF3D00);border-radius:var(--radius);padding:16px;margin-bottom:12px;color:#fff">
+              <div style="font-size:11px;font-weight:800;opacity:.8;margin-bottom:6px">MỨC ĐỘ THÀNH THẠO</div>
+              <div style="font-size:32px;font-weight:900">40%</div>
+              <div style="font-size:11px;opacity:.75;font-weight:700;margin-top:2px">Dưới trung bình · Cần cải thiện</div>
+              <div style="height:6px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:10px;overflow:hidden">
+                <div style="width:40%;height:100%;background:#fff;border-radius:3px"></div>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:var(--radius);border:1.5px solid var(--border);padding:12px;margin-bottom:8px">
+              <div style="font-size:12px;font-weight:900;color:var(--text);margin-bottom:10px">Lịch sử gần đây</div>
+              <div style="display:flex;gap:5px">
+                <div style="flex:1;text-align:center">
+                  <div style="height:40px;background:var(--red-light);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px"><div style="font-size:9px;color:var(--red-dark);font-weight:800">Sai</div></div>
+                  <div style="font-size:9px;color:var(--text-3);margin-top:2px;font-weight:700">T2</div>
+                </div>
+                <div style="flex:1;text-align:center">
+                  <div style="height:40px;background:var(--orange-light);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px"><div style="font-size:9px;color:#7D4C00;font-weight:800">Một phần</div></div>
+                  <div style="font-size:9px;color:var(--text-3);margin-top:2px;font-weight:700">T3</div>
+                </div>
+                <div style="flex:1;text-align:center">
+                  <div style="height:40px;background:var(--green-light);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px"><div style="font-size:9px;color:var(--green-dark);font-weight:800">Đúng</div></div>
+                  <div style="font-size:9px;color:var(--text-3);margin-top:2px;font-weight:700">T4</div>
+                </div>
+                <div style="flex:1;text-align:center">
+                  <div style="height:40px;background:var(--red-light);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px"><div style="font-size:9px;color:var(--red-dark);font-weight:800">Sai</div></div>
+                  <div style="font-size:9px;color:var(--text-3);margin-top:2px;font-weight:700">T5</div>
+                </div>
+                <div style="flex:1;text-align:center">
+                  <div style="height:40px;background:var(--red-light);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px"><div style="font-size:9px;color:var(--red-dark);font-weight:800">Sai</div></div>
+                  <div style="font-size:9px;color:var(--text-3);margin-top:2px;font-weight:700">T6</div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-2);background:var(--accent-light);border:1.5px solid var(--accent);border-radius:var(--radius-sm);padding:10px;margin-bottom:12px;font-weight:700">
+              💡 <strong>Gợi ý:</strong> Bạn thường mắc lỗi khi b² − 4ac có c âm. Luyện thêm nhé!
+            </div>
+            <button class="btn-primary">Luyện chủ đề này ngay 🚀</button>
+          </div>
+        </div>
+
+        <!-- ═══ CHAT ═══ -->
+        <div class="phone-screen" id="s-chat" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:9px">
+            <i class="ti ti-arrow-left" style="font-size:20px;color:var(--text)"></i>
+            <div style="width:30px;height:30px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center">
+              <i class="ti ti-robot" style="font-size:16px;color:var(--primary)"></i>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:900;color:var(--text)">Gia sư AI</div>
+              <div style="font-size:10px;color:var(--green);font-weight:700">● Đang online</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:12px 12px;display:flex;flex-direction:column;gap:9px;background:var(--bg)">
+            <div class="msg ai">Xin chào Linh! 😊 Hôm nay bạn cần giúp gì nào?</div>
+            <div style="background:#fff;border:1.5px solid var(--accent);border-radius:10px;padding:8px 10px;margin-top:2px;font-size:11px;color:#7D4C00;font-weight:600">
+              <div style="font-size:10px;font-weight:800;color:#7D4C00;margin-bottom:2px">💡 Gợi ý</div>
+              Dựa trên bài scan vừa xong — bạn nên hỏi về phương trình bậc 2 nhé!
+            </div>
+            <div class="msg user">Mình không hiểu bài 3. Tại sao đáp án là +24 chứ không phải −24?</div>
+            <div class="msg ai">Câu hỏi hay lắm! 🌟 Khi c = −3, thì −4ac = −4×2×(−3). Hai dấu trừ nhân với nhau ra dấu cộng — nên kết quả là +24!</div>
+          </div>
+          <div style="background:#fff;border-top:1.5px solid var(--border);padding:9px 12px;display:flex;gap:8px;align-items:center">
+            <input style="flex:1;border:2px solid var(--border);border-radius:20px;padding:8px 12px;font-size:12px;color:var(--text);background:var(--bg);font-family:var(--font);font-weight:600" placeholder="Nhập câu hỏi của bạn...">
+            <div style="width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer">
+              <i class="ti ti-send" style="font-size:16px;color:#fff"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ VOICE HOME ═══ -->
+        <div class="phone-screen" id="s-voice-home" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:12px 14px 10px;border-bottom:1.5px solid var(--border)">
+            <div style="font-size:17px;font-weight:900;color:var(--text)">Luyện nói tiếng Anh 🎤</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg)">
+            <div class="streak-card">
+              <div style="font-size:28px">🔥</div>
+              <div>
+                <div class="streak-num">7 ngày</div>
+                <div class="streak-label">Chuỗi học liên tục</div>
+              </div>
+              <div style="margin-left:auto;text-align:center">
+                <div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700">Mục tiêu hôm nay</div>
+                <div style="font-size:18px;font-weight:900;color:#fff">85%</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px">
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer">
+                <i class="ti ti-abc" style="font-size:26px;color:var(--primary);margin-bottom:6px;display:block"></i>
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Phát âm</div>
+                <div style="font-size:10px;color:var(--text-2);margin-top:2px;font-weight:600">Luyện từng từ</div>
+              </div>
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer">
+                <i class="ti ti-message-2" style="font-size:26px;color:var(--blue);margin-bottom:6px;display:block"></i>
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Hội thoại</div>
+                <div style="font-size:10px;color:var(--text-2);margin-top:2px;font-weight:600">Nói tự do</div>
+              </div>
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer">
+                <i class="ti ti-book" style="font-size:26px;color:var(--green);margin-bottom:6px;display:block"></i>
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Đọc to</div>
+                <div style="font-size:10px;color:var(--text-2);margin-top:2px;font-weight:600">Đọc theo đoạn văn</div>
+              </div>
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer">
+                <i class="ti ti-activity" style="font-size:26px;color:var(--purple);margin-bottom:6px;display:block"></i>
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Kiểm tra</div>
+                <div style="font-size:10px;color:var(--text-2);margin-top:2px;font-weight:600">Thi thử nói</div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-tab"><i class="ti ti-home"></i>Trang chủ</div>
+            <div class="nav-tab"><i class="ti ti-camera"></i>Chụp bài</div>
+            <div class="nav-tab"><i class="ti ti-message-circle"></i>Gia sư</div>
+            <div class="nav-tab active"><i class="ti ti-microphone"></i>Luyện nói</div>
+            <div class="nav-tab"><i class="ti ti-user"></i>Hồ sơ</div>
+          </div>
+        </div>
+
+        <!-- ═══ DRILL ═══ -->
+        <div class="phone-screen" id="s-drill" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-x" style="font-size:20px;color:var(--text)"></i>
+            <div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden"><div style="width:40%;height:100%;background:var(--primary);border-radius:3px"></div></div>
+            <span style="font-size:11px;color:var(--text-2);font-weight:800">4/10</span>
+          </div>
+          <div style="flex:1;padding:18px 14px;background:#fff;display:flex;flex-direction:column">
+            <div style="text-align:center;margin:10px 0 18px">
+              <div style="font-size:34px;font-weight:900;color:var(--text)">beautiful</div>
+              <div style="display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+                <span style="font-size:12px;color:var(--primary);background:var(--primary-light);padding:3px 8px;border-radius:20px;font-weight:700">/bjuːtɪfəl/</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-2);margin-top:6px;font-weight:600">= đẹp, xinh đẹp</div>
+            </div>
+            <div style="width:44px;height:44px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;cursor:pointer">
+              <i class="ti ti-volume" style="font-size:20px;color:var(--text-2)"></i>
+            </div>
+            <div style="height:42px;background:var(--bg);border-radius:10px;margin:0 0 18px;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden">
+              <div class="wave-bar" style="height:8px"></div>
+              <div class="wave-bar" style="height:20px"></div>
+              <div class="wave-bar" style="height:32px"></div>
+              <div class="wave-bar" style="height:18px"></div>
+              <div class="wave-bar" style="height:28px"></div>
+              <div class="wave-bar" style="height:12px"></div>
+              <div class="wave-bar" style="height:22px"></div>
+              <div class="wave-bar" style="height:36px"></div>
+              <div class="wave-bar" style="height:14px"></div>
+            </div>
+            <div class="record-btn">
+              <i class="ti ti-microphone"></i>
+            </div>
+            <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text-3);font-weight:700">Nhấn để ghi âm</div>
+            <div style="margin-top:auto;display:flex;gap:8px">
+              <button class="btn-outline" style="flex:1;padding:11px;font-size:12px">Bỏ qua</button>
+              <button class="btn-primary" style="flex:1;padding:11px;font-size:12px">Nộp bài 🎙️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ VOICE REPORT ═══ -->
+        <div class="phone-screen" id="s-voice-report" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-arrow-left" style="font-size:20px;color:var(--text)"></i>
+            <span style="font-size:14px;font-weight:900;color:var(--text)">Kết quả buổi luyện</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg);padding:12px">
+            <div style="background:linear-gradient(135deg,var(--purple),#6C3483);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;color:#fff">
+              <div style="font-size:13px;font-weight:800;opacity:.8;margin-bottom:4px">Điểm tổng</div>
+              <div style="font-size:42px;font-weight:900">B+</div>
+              <div style="font-size:11px;opacity:.75;font-weight:700">Tốt lắm! Tiếp tục cố gắng nhé 💪</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Độ chính xác</div>
+                <div style="font-size:20px;font-weight:900;color:var(--green-dark)">82%</div>
+              </div>
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Trôi chảy</div>
+                <div style="font-size:20px;font-weight:900;color:var(--primary)">75%</div>
+              </div>
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Thời gian</div>
+                <div style="font-size:20px;font-weight:900;color:var(--text)">8m</div>
+              </div>
+            </div>
+            <div style="background:var(--green-light);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px">
+              <div style="font-size:11px;font-weight:800;color:var(--green-dark);margin-bottom:4px">✅ Phát âm tốt</div>
+              <div style="font-size:12px;color:var(--text);font-weight:600">beautiful · comfortable · necessary</div>
+            </div>
+            <div style="background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;margin-bottom:12px">
+              <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">Cần luyện thêm</div>
+              <div style="font-size:12px;color:var(--text-2);font-weight:600;padding:6px 0;border-bottom:1px solid var(--border)">pronunciation • especially • vocabulary</div>
+              <div style="font-size:12px;color:var(--text-2);font-weight:600;padding:6px 0">comfortable (nhầm ở âm tiết 2)</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-outline" style="flex:1;padding:11px;font-size:12px">Xem lại bài</button>
+              <button class="btn-primary" style="flex:1;padding:11px;font-size:12px">Buổi tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ EXERCISE LIB ═══ -->
+        <div class="phone-screen" id="s-exercise-lib" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px 0;border-bottom:1.5px solid var(--border)">
+            <div style="font-size:17px;font-weight:900;color:var(--text);margin-bottom:10px">Kho bài tập 📚</div>
+            <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none">
+              <div class="filter-chip active">Tất cả</div>
+              <div class="filter-chip">Toán</div>
+              <div class="filter-chip">Tiếng Anh</div>
+              <div class="filter-chip">Trắc nghiệm</div>
+              <div class="filter-chip">Tự luận</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg);padding:10px 12px">
+            <div style="background:var(--primary);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+              <div style="font-size:10px;color:rgba(255,255,255,.75);font-weight:800;margin-bottom:3px">TIẾP TỤC BÀI CŨ</div>
+              <div style="font-size:14px;font-weight:900;color:#fff">Phương trình bậc hai</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;margin-top:2px">Câu 7/10 · Đã lưu 2 giờ trước</div>
+              <button style="margin-top:10px;background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font)">Tiếp tục →</button>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:var(--text-3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em">Gợi ý cho bạn</div>
+            <div style="background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:12px;margin-bottom:8px;display:flex;gap:9px;align-items:center;cursor:pointer">
+              <div style="width:40px;height:40px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-math-function" style="font-size:20px;color:var(--primary)"></i></div>
+              <div style="flex:1">
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Luyện công thức bậc hai</div>
+                <div style="font-size:10px;color:var(--text-2);font-weight:700">Toán · 10 câu · ~8 phút</div>
+              </div>
+              <div style="font-size:10px;color:var(--red-dark);background:var(--red-light);padding:3px 8px;border-radius:20px;font-weight:800">Điểm yếu</div>
+            </div>
+            <div style="background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:12px;margin-bottom:8px;display:flex;gap:9px;align-items:center;cursor:pointer">
+              <div style="width:40px;height:40px;background:var(--green-light);border-radius:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-abc" style="font-size:20px;color:var(--green-dark)"></i></div>
+              <div style="flex:1">
+                <div style="font-size:12px;font-weight:900;color:var(--text)">Ngữ pháp tiếng Anh — Thì</div>
+                <div style="font-size:10px;color:var(--text-2);font-weight:700">Tiếng Anh · 15 câu · ~12 phút</div>
+              </div>
+              <div style="font-size:10px;color:var(--green-dark);background:var(--green-light);padding:3px 8px;border-radius:20px;font-weight:800">Hot 🔥</div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-tab"><i class="ti ti-home"></i>Trang chủ</div>
+            <div class="nav-tab"><i class="ti ti-camera"></i>Chụp bài</div>
+            <div class="nav-tab"><i class="ti ti-message-circle"></i>Gia sư</div>
+            <div class="nav-tab active"><i class="ti ti-books"></i>Bài tập</div>
+            <div class="nav-tab"><i class="ti ti-user"></i>Hồ sơ</div>
+          </div>
+        </div>
+
+        <!-- ═══ QUESTION ═══ -->
+        <div class="phone-screen" id="s-question" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:11px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-x" style="font-size:20px;color:var(--text)"></i>
+            <div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden"><div style="width:30%;height:100%;background:var(--primary);border-radius:3px"></div></div>
+            <span style="font-size:11px;color:var(--text-2);font-weight:800">Câu 3/10</span>
+          </div>
+          <div style="flex:1;padding:14px;background:#fff;display:flex;flex-direction:column;overflow-y:auto">
+            <div style="font-size:11px;font-weight:800;color:var(--primary);background:var(--primary-light);padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:12px">Trắc nghiệm · Toán</div>
+            <div style="font-size:15px;font-weight:800;color:var(--text);line-height:1.5;margin-bottom:18px">
+              Giải phương trình bậc hai: x² − 5x + 6 = 0
+            </div>
+            <div class="option-card"><div class="option-letter">A</div>x = 2, x = 3</div>
+            <div class="option-card selected"><div class="option-letter" style="background:var(--primary);color:#fff">B</div>x = −2, x = −3</div>
+            <div class="option-card"><div class="option-letter">C</div>x = 1, x = 6</div>
+            <div class="option-card"><div class="option-letter">D</div>x = −1, x = −6</div>
+            <div style="color:var(--text-3);font-size:12px;text-align:center;margin-top:8px;cursor:pointer;font-weight:700;text-decoration:underline">Tôi không biết 😅</div>
+            <div style="margin-top:auto;padding-top:14px">
+              <button class="btn-primary" style="border-radius:var(--radius);padding:14px;font-size:14px">Nộp đáp án ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SESSION SUMMARY ═══ -->
+        <div class="phone-screen" id="s-session-summary" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="background:#fff;padding:18px 14px 14px;border-bottom:1.5px solid var(--border);text-align:center">
+            <div style="font-size:36px;margin-bottom:6px">🏆</div>
+            <div style="font-size:18px;font-weight:900;color:var(--text)">Hoàn thành rồi!</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:2px;font-weight:700">Bài quiz phương trình bậc hai</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg);padding:12px">
+            <div style="display:flex;gap:7px;margin-bottom:10px">
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Điểm số</div>
+                <div style="font-size:22px;font-weight:900;color:var(--primary)">7/10</div>
+              </div>
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Độ chính xác</div>
+                <div style="font-size:22px;font-weight:900;color:var(--green-dark)">70%</div>
+              </div>
+              <div style="flex:1;background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text-2);font-weight:700;margin-bottom:3px">Thời gian</div>
+                <div style="font-size:22px;font-weight:900;color:var(--text)">9p</div>
+              </div>
+            </div>
+            <div style="background:var(--green-light);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px">
+              <div style="font-size:11px;font-weight:800;color:var(--green-dark);margin-bottom:4px">💪 Làm tốt</div>
+              <div style="font-size:12px;color:var(--text);font-weight:700">Phân tích tuyến tính · Thế</div>
+            </div>
+            <div style="background:#fff;border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:10px;margin-bottom:10px">
+              <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">Cần xem lại</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+                <div style="flex:1;font-size:12px;color:var(--text);font-weight:700">Câu 3 — Công thức bậc hai (sai dấu)</div>
+                <button style="font-size:11px;color:var(--primary);background:var(--primary-light);border:none;border-radius:20px;padding:4px 10px;cursor:pointer;font-family:var(--font);font-weight:800">Xem lại</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 0">
+                <div style="flex:1;font-size:12px;color:var(--text);font-weight:700">Câu 7 — Hoàn chỉnh bình phương</div>
+                <button style="font-size:11px;color:var(--primary);background:var(--primary-light);border:none;border-radius:20px;padding:4px 10px;cursor:pointer;font-family:var(--font);font-weight:800">Xem lại</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:4px">
+              <button class="btn-outline" style="flex:1;padding:11px;font-size:12px">Thử chủ đề khác</button>
+              <button class="btn-primary" style="flex:1;padding:11px;font-size:12px">Luyện lại 🔄</button>
+            </div>
+            <button style="width:100%;border:none;background:none;color:var(--text-3);font-size:12px;font-weight:700;padding:10px;cursor:pointer;font-family:var(--font)">Về trang chủ</button>
+          </div>
+        </div>
+
+        <!-- ═══ PROFILE ═══ -->
+        <div class="phone-screen" id="s-profile" style="display:none">
+          <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi"></i></span></div>
+          <div style="flex:1;overflow-y:auto;background:var(--bg)">
+            <div style="background:#fff;padding:20px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:7px;border-bottom:1.5px solid var(--border)">
+              <div style="width:72px;height:72px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;border:3px solid var(--primary)">
+                <i class="ti ti-user" style="font-size:32px;color:var(--primary)"></i>
+              </div>
+              <div style="font-size:17px;font-weight:900;color:var(--text)">Nguyễn Linh</div>
+              <div style="font-size:12px;color:var(--primary);background:var(--primary-light);padding:3px 12px;border-radius:20px;font-weight:800">Lớp 8</div>
+              <div style="font-size:11px;color:var(--text-3);font-weight:600">linh@example.com</div>
+            </div>
+            <div style="padding:10px 12px 4px;font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em">Tài khoản</div>
+            <div class="setting-section">
+              <div class="setting-item"><i class="ti ti-mail"></i>Email<i class="ti ti-chevron-right setting-arrow"></i></div>
+              <div class="setting-item"><i class="ti ti-lock"></i>Đổi mật khẩu<i class="ti ti-chevron-right setting-arrow"></i></div>
+              <div class="setting-item"><i class="ti ti-logout"></i>Đăng xuất<i class="ti ti-chevron-right setting-arrow"></i></div>
+            </div>
+            <div style="padding:10px 12px 4px;font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em">Học tập</div>
+            <div class="setting-section">
+              <div class="setting-item"><i class="ti ti-language"></i>Ngôn ngữ ứng dụng<span style="font-size:11px;color:var(--text-2);margin-left:auto;margin-right:8px;font-weight:700">Tiếng Việt</span><i class="ti ti-chevron-right setting-arrow"></i></div>
+              <div class="setting-item"><i class="ti ti-bell"></i>Thông báo<i class="ti ti-chevron-right setting-arrow"></i></div>
+              <div class="setting-item"><i class="ti ti-school"></i>Lớp học<span style="font-size:11px;color:var(--text-2);margin-left:auto;margin-right:8px;font-weight:700">Lớp 8</span><i class="ti ti-chevron-right setting-arrow"></i></div>
+            </div>
+            <div style="padding:10px 12px 4px;font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em">Thông tin ứng dụng</div>
+            <div class="setting-section">
+              <div class="setting-item"><i class="ti ti-info-circle"></i>Phiên bản<span style="font-size:11px;color:var(--text-2);margin-left:auto;margin-right:8px;font-weight:700">0.1</span></div>
+              <div class="setting-item"><i class="ti ti-file-text"></i>Điều khoản & Quyền riêng tư<i class="ti ti-chevron-right setting-arrow"></i></div>
+              <div class="setting-item"><i class="ti ti-headset"></i>Hỗ trợ<i class="ti ti-chevron-right setting-arrow"></i></div>
+            </div>
+            <div style="padding:16px 12px 8px;margin-bottom:16px">
+              <button style="width:100%;border:1.5px solid var(--red-light);background:var(--red-light);color:var(--red-dark);border-radius:var(--radius-sm);padding:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:var(--font)">Xóa tài khoản</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-tab"><i class="ti ti-home"></i>Trang chủ</div>
+            <div class="nav-tab"><i class="ti ti-camera"></i>Chụp bài</div>
+            <div class="nav-tab"><i class="ti ti-message-circle"></i>Gia sư</div>
+            <div class="nav-tab"><i class="ti ti-microphone"></i>Luyện nói</div>
+            <div class="nav-tab active"><i class="ti ti-user"></i>Hồ sơ</div>
+          </div>
+        </div>
+
+      </div><!-- /phone -->
+    </div><!-- /phone-area -->
+  </div><!-- /screen-area -->
+</div><!-- /proto-wrap -->
+
+<script>
+const screens = [
+  {id:'splash',    label:'F0-01 · Màn hình chào'},
+  {id:'lang',      label:'F0-02 · Chọn ngôn ngữ'},
+  {id:'onboard',   label:'F0-03 · Đăng ký / Đăng nhập'},
+  {id:'home',      label:'F0-04 · Trang chủ'},
+  {id:'profile',   label:'F0-05 · Hồ sơ & Cài đặt'},
+  {id:'camera',    label:'F1-01 · Chụp bài (camera)'},
+  {id:'scan-loading', label:'F1-02 · Đang chấm bài'},
+  {id:'results',   label:'F1-03 · Kết quả AI'},
+  {id:'problem-detail', label:'F1-04 · Giải thích bài toán'},
+  {id:'skill',     label:'F2-01 · Phân tích kỹ năng'},
+  {id:'strand-detail', label:'F2-02 · Chi tiết chủ đề'},
+  {id:'chat',      label:'F3-01 · Gia sư AI – Hội thoại'},
+  {id:'voice-home',label:'F4-01 · Luyện nói – Trang chủ'},
+  {id:'drill',     label:'F4-02 · Phát âm drill'},
+  {id:'voice-report', label:'F4-03 · Báo cáo buổi luyện'},
+  {id:'exercise-lib', label:'F5-01 · Kho bài tập'},
+  {id:'question',  label:'F5-02 · Màn hình câu hỏi'},
+  {id:'session-summary', label:'F5-03 · Tổng kết buổi học'}
+];
+let current = 0;
+
+function show(id) {
+  document.querySelectorAll('[id^="s-"]').forEach(s => s.style.display = 'none');
+  const target = document.getElementById('s-' + id);
+  if (target) target.style.display = 'flex';
+  const idx = screens.findIndex(s => s.id === id);
+  if (idx >= 0) current = idx;
+  document.getElementById('screen-label').textContent = screens[idx >= 0 ? idx : 0].label;
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.classList.remove('active');
+    if (item.getAttribute('onclick') === "show('" + id + "')") item.classList.add('active');
+  });
+}
+
+function navPrev() { if (current > 0) { current--; show(screens[current].id); } }
+function navNext() { if (current < screens.length - 1) { current++; show(screens[current].id); } }
+
+show('splash');
+</script>
+</body>
+</html>
